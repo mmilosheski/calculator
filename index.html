@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storage Space Calculator</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --border: #d1d5db;
+      --danger: #b91c1c;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .header {
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+    .header p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(320px, 420px);
+      gap: 24px;
+      align-items: start;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .controls {
+      padding: 18px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .search {
+      flex: 1 1 260px;
+      min-width: 220px;
+    }
+    .search input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn:hover { opacity: 0.96; }
+    .items {
+      max-height: 70vh;
+      overflow: auto;
+      border-top: 1px solid var(--border);
+      margin: 0 -18px -18px;
+    }
+    .item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid #e5e7eb;
+      align-items: center;
+    }
+    .item-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .item-meta {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty button {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .qty input {
+      width: 58px;
+      text-align: center;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      padding: 18px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #ecfeff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .side-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    .summary-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fafafa;
+    }
+    .summary-box small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .summary-box strong {
+      font-size: 22px;
+    }
+    .unit-image {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .desc {
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .selected-list {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .selected-list h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .selected-list ul {
+      margin: 0;
+      padding-left: 18px;
+      max-height: 230px;
+      overflow: auto;
+    }
+    .selected-list li {
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .footer-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .items { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>Storage Space Calculator</h1>
+      <p>Standalone HTML app. Edit the item data in the script if you want to add or rename items.</p>
+    </div>
+
+    <div class="layout">
+      <div class="card controls">
+        <div class="tabs" id="tabs"></div>
+        <div class="toolbar">
+          <div class="search">
+            <input type="text" id="search" placeholder="Search items in the current category" />
+          </div>
+          <button class="btn" id="clearCategoryBtn">Clear Current Category</button>
+          <button class="btn" id="clearAllBtn">Clear All</button>
+        </div>
+        <div class="items" id="items"></div>
+      </div>
+
+      <div class="card sidebar">
+        <div class="badge">Size Suggestion</div>
+        <h2 class="side-title" id="unitLabel">5x5</h2>
+        <img class="unit-image" id="unitImage" src="https://assets.website.storedge.com/dist/media/5x5.bf183056.png" alt="Suggested storage size" />
+        <p class="desc" id="unitDescription"></p>
+
+        <div class="summary">
+          <div class="summary-box">
+            <small>Total cubic feet</small>
+            <strong id="totalCubicFeet">0</strong>
+          </div>
+          <div class="summary-box">
+            <small>Estimated fullness</small>
+            <strong id="fullness">0%</strong>
+          </div>
+        </div>
+
+        <div class="summary-box" style="margin-bottom:16px;">
+          <small>Selected items</small>
+          <strong id="selectedCount">0</strong>
+        </div>
+
+        <div class="selected-list">
+          <h3>Items added</h3>
+          <ul id="selectedItems"></ul>
+        </div>
+
+        <div class="footer-note">
+          Uses the image assets you provided and the visible Living &amp; Dining item list from your pasted page markup.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const unitSizes = [
+      {
+        label: '5x5',
+        capacity: 25,
+        image: 'https://assets.website.storedge.com/dist/media/5x5.bf183056.png',
+        description: 'Like a small closet. Good for a few boxes, small furniture, and seasonal items.'
+      },
+      {
+        label: '5x10',
+        capacity: 50,
+        image: 'https://assets.website.storedge.com/dist/media/5x10.411be6cb.png',
+        description: 'Like a standard walk-in closet. Good for a mattress set, boxes, and a few small furniture pieces.'
+      },
+      {
+        label: '5x15',
+        capacity: 75,
+        image: 'https://assets.website.storedge.com/dist/media/5x15.ee64432a.png',
+        description: 'Great for a small bedroom or office worth of items, including boxes and mid-sized furniture.'
+      },
+      {
+        label: '10x10',
+        capacity: 100,
+        image: 'https://assets.website.storedge.com/dist/media/10x10.4e22b129.png',
+        description: 'Suitable for the contents of a one-bedroom apartment with appliances, furniture, and boxes.'
+      },
+      {
+        label: '10x15',
+        capacity: 150,
+        image: 'https://assets.website.storedge.com/dist/media/10x15.2854f796.png',
+        description: 'Suitable for a two-bedroom apartment or a small house, including larger furniture.'
+      },
+      {
+        label: '10x20',
+        capacity: 200,
+        image: 'https://assets.website.storedge.com/dist/media/10x20.eb5dedee.png',
+        description: 'Good for a multi-room move, a vehicle with household contents, or a larger house worth of items.'
+      },
+      {
+        label: '10x25',
+        capacity: 250,
+        image: 'https://assets.website.storedge.com/dist/media/10x25.6354a662.png',
+        description: 'For larger moves, several rooms of furniture, appliances, business storage, or inventory.'
+      },
+      {
+        label: '10x30',
+        capacity: 300,
+        image: 'https://assets.website.storedge.com/dist/media/10x30.24d5eed0.png',
+        description: 'Best for major household moves, large furniture collections, or heavy business storage needs.'
+      }
+    ];
+
+    const categories = {
+      'Bedroom': [
+        ['Bed, Twin', 25], ['Bed, Queen', 35], ['Bed, King', 45], ['Mattress Only', 20], ['Dresser', 25], ['Nightstand', 5], ['Wardrobe', 30], ['Mirror', 5], ['Clothing Boxes', 4], ['Lamp', 3]
+      ],
+      'Kitchen': [
+        ['Refrigerator', 45], ['Microwave', 4], ['Dining Chair', 5], ['Kitchen Table', 20], ['Dishwasher', 20], ['Moving Box Small', 3], ['Moving Box Medium', 5], ['Moving Box Large', 8], ['Bar Stool', 4], ['Pan Rack', 6]
+      ],
+      'Living & Dining': [
+        ['Sofa 4 Seater', 55], ['Sofa 3 Seater', 50], ['Sofa 2 Seater', 35], ['Sofa Bed', 50], ['Sofa Sectional (per section)', 30], ['Arm Chair', 10], ['Occasional Chair', 15], ['Lazy Boy', 25], ['Book Case', 20], ['Pictures', 5], ['Coffee Tables', 5], ['End Table', 5], ['Wall Unit Small', 15], ['Wall Unit Large', 20], ['Cupboard Small', 10], ['Cupboard Large', 15], ['Bureau', 20], ['Television', 25], ['Television Table', 10], ['Video', 5], ['Stereo / Hi Fi - Mid', 15], ['Stereo / Hi Fi - Large', 20], ['Lamps Floor or Pole', 3], ['Curtain', 10], ['Upright Piano', 60], ['Baby Grand Piano', 70], ['Grand Piano', 80], ['Carpet & Rug', 10], ['Clock Grand Father', 20], ['Magazine Rack', 2], ['Buffet', 30], ['Dining Table Small', 20], ['Dining Table Mid', 25], ['Dining Table (large or glass)', 30], ['Dining Chair', 5], ['China Cabinet', 25], ['Corner Cabinet', 20], ['Vacuum Cleaner', 5]
+      ],
+      'Office': [
+        ['Desk', 20], ['Office Chair', 8], ['Filing Cabinet', 15], ['Printer', 6], ['Monitor', 4], ['Books Box', 4], ['Cabinet', 18], ['Conference Table', 30], ['Shelf Unit', 15], ['Computer Tower', 3]
+      ],
+      'Outdoors': [
+        ['Bicycle', 15], ['Lawn Mower', 25], ['Grill', 20], ['Patio Chair', 6], ['Patio Table', 18], ['Garden Tools Bundle', 8], ['Wheelbarrow', 15], ['Storage Bin', 6], ['Ladder', 10], ['Kayak', 30]
+      ]
+    };
+
+    const state = {
+      activeCategory: Object.keys(categories)[0],
+      quantities: {},
+      search: ''
+    };
+
+    const tabsEl = document.getElementById('tabs');
+    const itemsEl = document.getElementById('items');
+    const searchEl = document.getElementById('search');
+
+    function slugify(text) {
+      return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    function itemKey(category, itemName) {
+      return `${slugify(category)}::${slugify(itemName)}`;
+    }
+
+    function getQty(category, itemName) {
+      return state.quantities[itemKey(category, itemName)] || 0;
+    }
+
+    function setQty(category, itemName, qty) {
+      const key = itemKey(category, itemName);
+      const value = Math.max(0, parseInt(qty, 10) || 0);
+      if (value === 0) {
+        delete state.quantities[key];
+      } else {
+        state.quantities[key] = value;
+      }
+      render();
+    }
+
+    function getAllSelected() {
+      const selected = [];
+      Object.entries(categories).forEach(([category, items]) => {
+        items.forEach(([name, cubicFeet]) => {
+          const qty = getQty(category, name);
+          if (qty > 0) {
+            selected.push({ category, name, cubicFeet, qty, total: qty * cubicFeet });
+          }
+        });
+      });
+      return selected.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+    }
+
+    function getTotalCubicFeet() {
+      return getAllSelected().reduce((sum, item) => sum + item.total, 0);
+    }
+
+    function getUnitSuggestion(total) {
+      const picked = unitSizes.find(unit => total <= unit.capacity) || unitSizes[unitSizes.length - 1];
+      const fullness = Math.min(100, Math.round((total / picked.capacity) * 100));
+      return { ...picked, fullness };
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = '';
+      Object.keys(categories).forEach(category => {
+        const btn = document.createElement('button');
+        btn.className = `tab${category === state.activeCategory ? ' active' : ''}`;
+        btn.textContent = category;
+        btn.addEventListener('click', () => {
+          state.activeCategory = category;
+          state.search = '';
+          searchEl.value = '';
+          render();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderItems() {
+      itemsEl.innerHTML = '';
+      const search = state.search.trim().toLowerCase();
+      const items = categories[state.activeCategory].filter(([name]) => !search || name.toLowerCase().includes(search));
+
+      if (!items.length) {
+        itemsEl.innerHTML = '<div class="item"><div><div class="item-title">No items found</div><div class="item-meta">Try a different search term.</div></div></div>';
+        return;
+      }
+
+      items.forEach(([name, cubicFeet]) => {
+        const row = document.createElement('div');
+        row.className = 'item';
+        const qty = getQty(state.activeCategory, name);
+        row.innerHTML = `
+          <div>
+            <div class="item-title">${name}</div>
+            <div class="item-meta">Approximately ${cubicFeet} cubic feet</div>
+          </div>
+          <div class="qty">
+            <button type="button" aria-label="Decrease ${name}">−</button>
+            <input type="number" min="0" step="1" value="${qty}" aria-label="Quantity for ${name}" />
+            <button type="button" aria-label="Increase ${name}">+</button>
+          </div>
+        `;
+        const buttons = row.querySelectorAll('button');
+        const input = row.querySelector('input');
+        buttons[0].addEventListener('click', () => setQty(state.activeCategory, name, qty - 1));
+        buttons[1].addEventListener('click', () => setQty(state.activeCategory, name, qty + 1));
+        input.addEventListener('input', e => setQty(state.activeCategory, name, e.target.value));
+        itemsEl.appendChild(row);
+      });
+    }
+
+    function renderSummary() {
+      const total = getTotalCubicFeet();
+      const suggestion = getUnitSuggestion(total);
+      const selected = getAllSelected();
+
+      document.getElementById('totalCubicFeet').textContent = total;
+      document.getElementById('selectedCount').textContent = selected.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('unitLabel').textContent = suggestion.label;
+      document.getElementById('unitImage').src = suggestion.image;
+      document.getElementById('unitImage').alt = suggestion.label;
+      document.getElementById('unitDescription').textContent = suggestion.description;
+      document.getElementById('fullness').textContent = `${suggestion.fullness}%`;
+
+      const list = document.getElementById('selectedItems');
+      list.innerHTML = '';
+      if (!selected.length) {
+        const li = document.createElement('li');
+        li.textContent = 'No items selected yet.';
+        list.appendChild(li);
+        return;
+      }
+      selected.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.name} × ${item.qty} = ${item.total} cu ft`;
+        list.appendChild(li);
+      });
+    }
+
+    function render() {
+      renderTabs();
+      renderItems();
+      renderSummary();
+    }
+
+    searchEl.addEventListener('input', e => {
+      state.search = e.target.value;
+      renderItems();
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      state.quantities = {};
+      render();
+    });
+
+    document.getElementById('clearCategoryBtn').addEventListener('click', () => {
+      categories[state.activeCategory].forEach(([name]) => {
+        delete state.quantities[itemKey(state.activeCategory, name)];
+      });
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
